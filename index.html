@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff0f6">
+  <link rel="icon" href="data:,">
+  <title>The KingDom-Practice with MinhVy</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #52364f;
+      --rose: #d65b91;
+      --rose-dark: #ad3f77;
+      --pink: #ffe5ef;
+      --cream: #fffaf3;
+      --lavender: #eee8ff;
+      --gold: #f0c46b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, #fff 0 2px, transparent 3px),
+        radial-gradient(ellipse at 85% 22%, #fff 0 3px, transparent 4px),
+        linear-gradient(150deg, #ffe9f1, #f8edff 58%, #fff8e9);
+      background-size: 47px 47px, 61px 61px, auto;
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    }
+    button { font: inherit; }
+    .shell { max-width: 1120px; margin: auto; padding: 18px 22px 30px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:900; letter-spacing:.12em; color:#9b567b; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:14px; background:#fff; box-shadow:0 5px 14px #b55e8620; font-size:22px; }
+    .top-actions { display:flex; gap:8px; }
+    .small-button,.button {
+      border:1px solid #e8c9d8; background:#fffafc; color:var(--ink); cursor:pointer;
+      border-radius:14px; padding:9px 13px; font-weight:800; box-shadow:0 3px 0 #e7c9d8;
+      transition:transform .12s, box-shadow .12s, background .12s;
+    }
+    .small-button:hover,.button:hover { transform:translateY(-2px); box-shadow:0 5px 0 #e7c9d8; }
+    .button.primary { color:#fff; background:linear-gradient(135deg,#e978a5,#c94b84); border-color:#c94b84; box-shadow:0 4px 0 #a73d70; }
+    .button.soft { background:#f7f1ff; border-color:#ded5f2; box-shadow:0 3px 0 #d9cee9; }
+    .button:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+    .stage {
+      position:relative; overflow:hidden; border:6px solid #fff; border-radius:26px;
+      background:#c9e8d1; box-shadow:0 16px 40px #73475a22, 0 0 0 1px #e9cbd9;
+    }
+    canvas { display:block; width:100%; height:auto; aspect-ratio: 960 / 500; image-rendering:auto; }
+    .hud { display:none; position:absolute; inset:12px 14px auto; z-index:2; pointer-events:none; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .hud.active { display:flex; }
+    .meter-card,.level-card { padding:9px 12px; border:2px solid #fff; border-radius:16px; background:#fffaf3eF; box-shadow:0 5px 14px #6e42551c; }
+    .meter-card { width:min(220px,39%); }
+    .meter-label { display:flex; justify-content:space-between; gap:8px; margin:2px 0 4px; font-size:11px; font-weight:900; }
+    .meter { height:11px; overflow:hidden; border-radius:20px; background:#eadde3; margin-bottom:5px; }
+    .meter-fill { height:100%; border-radius:20px; transition:width .18s; }
+    #hpFill { background:linear-gradient(90deg,#ff7c9b,#e74f7b); }
+    #mpFill { background:linear-gradient(90deg,#a991ed,#7666d6); }
+    .level-card { min-width:155px; text-align:center; font-size:12px; font-weight:900; }
+    .level-card strong { display:block; font-size:14px; margin-bottom:2px; }
+    .toast { position:absolute; left:50%; top:20%; transform:translateX(-50%); z-index:4; background:#fffaf3ee; border:2px solid white; padding:9px 16px; border-radius:16px; font-weight:900; box-shadow:0 5px 18px #6840572b; opacity:0; pointer-events:none; transition:opacity .2s; text-align:center; }
+    .toast.show { opacity:1; }
+    .overlay { position:absolute; inset:0; z-index:5; display:none; align-items:center; justify-content:center; padding:20px; background:#3825368c; backdrop-filter:blur(4px); }
+    .overlay.open { display:flex; }
+    .panel { width:min(570px,100%); max-height:100%; overflow:auto; padding:24px; border:3px solid #fff; border-radius:25px; background:linear-gradient(145deg,#fffaf5,#fff0f7); box-shadow:0 15px 40px #331e302e; text-align:center; }
+    .panel h1,.panel h2 { margin:0 0 8px; color:#a74678; }
+    .panel h1 { font-size:clamp(28px,5vw,45px); letter-spacing:-.04em; }
+    .panel h2 { font-size:clamp(22px,4vw,31px); }
+    .panel p { line-height:1.55; margin:8px 0 17px; }
+    .hero-art { font-size:75px; margin:2px auto 4px; filter:drop-shadow(0 6px 2px #a84e7120); }
+    .subline { color:#9b6b85; font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .menu-buttons { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:410px; margin:20px auto 0; }
+    .menu-buttons .primary { grid-column:1/-1; }
+    .quiz-tags { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
+    .tag { border-radius:30px; padding:5px 10px; background:#f2eaff; color:#775c9b; font-size:12px; font-weight:900; }
+    .question { font-size:clamp(18px,3vw,23px); font-weight:900; margin:12px 0 16px; }
+    .answers { display:grid; gap:8px; }
+    .answer { text-align:left; border:2px solid #efd6e2; background:#fff; border-radius:14px; padding:11px 13px; cursor:pointer; font-weight:800; color:var(--ink); }
+    .answer:hover:not(:disabled) { background:#fff0f6; border-color:#df91b1; }
+    .answer.correct { border-color:#78bc91; background:#e9f8ed; }
+    .answer.wrong { border-color:#df7583; background:#fff0f0; }
+    .explanation { padding:11px; margin:12px 0 0; border-radius:14px; background:#f6efff; font-size:14px; line-height:1.45; text-align:left; }
+    .panel-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:17px; }
+    .story-box { padding:12px; border-radius:15px; background:#fff; text-align:left; line-height:1.5; }
+    .notebook-entry { padding:11px; margin:8px 0; border-radius:13px; background:white; text-align:left; font-size:13px; }
+    .notebook-entry strong { color:#a74678; }
+    .field { display:block; text-align:left; margin:10px 0; font-size:13px; font-weight:900; }
+    .field input,.field select { width:100%; margin-top:5px; padding:11px 12px; border:2px solid #efd6e2; border-radius:12px; background:#fff; color:var(--ink); font:inherit; }
+    .choice-row { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px 0; }
+    .choice { border:2px solid #efd6e2; border-radius:14px; padding:9px 12px; background:#fff; color:var(--ink); font-weight:900; cursor:pointer; }
+    .choice.selected { border-color:#d65b91; background:#ffe5ef; box-shadow:0 0 0 2px #d65b9125; }
+    .quiz-timer { width:100%; height:12px; margin:10px 0; border-radius:12px; overflow:hidden; background:#eadde3; }
+    .quiz-timer > div { height:100%; background:linear-gradient(90deg,#f3bd62,#e85a86); transition:width .15s linear; }
+    .settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; text-align:left; }
+    .settings-row input[type=range] { width:55%; accent-color:#d65b91; }
+    .warning { color:#aa4058; font-weight:900; }
+    .table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; }
+    .table th,.table td { padding:8px 4px; border-bottom:1px solid #f0dce5; }
+    .table th { color:#a74678; }
+    .controls-legend { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:12px 2px 0; color:#805e72; font-size:12px; font-weight:800; }
+    .key { padding:4px 8px; border:1px solid #e8cbd8; border-radius:7px; background:#fff; color:#68465d; }
+    .touch-controls { display:none; justify-content:space-between; align-items:center; gap:9px; margin-top:10px; }
+    .touch-group { display:flex; gap:8px; }
+    .touch { width:56px; height:52px; border:2px solid #fff; border-radius:17px; color:#984c74; background:#fffaf3eF; box-shadow:0 4px 0 #dfbfd0; font-weight:1000; font-size:19px; touch-action:none; user-select:none; }
+    .touch.action { font-size:12px; width:62px; }
+    .footer-note { text-align:center; margin-top:13px; font-size:11px; color:#9d7c8e; }
+    @media (max-width:680px) {
+      .shell { padding:10px 10px 20px; }
+      .brand { font-size:9px; letter-spacing:.02em; }
+      .top-actions { gap:4px; }
+      .brand-mark { width:32px; height:32px; }
+      .small-button { padding:7px 6px; font-size:11px; }
+      .stage { border-width:4px; border-radius:18px; }
+      .overlay { position:fixed; inset:0; z-index:20; }
+      .panel { max-height:92vh; }
+      .hud { inset:7px 7px auto; gap:5px; }
+      .meter-card,.level-card { padding:6px 7px; border-radius:12px; }
+      .meter-card { width:40%; }
+      .meter-label { font-size:9px; }
+      .meter { height:8px; }
+      .level-card { min-width:120px; font-size:10px; }
+      .level-card strong { font-size:12px; }
+      .touch-controls { display:flex; }
+      .controls-legend { display:none; }
+      .panel { padding:18px 15px; }
+    }
+    @media (pointer:coarse) { .touch-controls { display:flex; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark">🌸</span> THE KINGDOM - PRACTICE WITH MINHVY</div>
+      <div class="top-actions">
+        <button class="small-button" id="notebookButton">📖 Sổ tay</button>
+        <button class="small-button" id="leaderboardButton">🏆 Bảng vàng</button>
+        <button class="small-button" id="audioButton" aria-label="Bật hoặc tắt âm thanh">🔊 Âm thanh</button>
+        <button class="small-button" id="settingsButton">⚙️</button>
+      </div>
+    </header>
+    <section class="stage" aria-label="Khu vực chơi The KingDom">
+      <canvas id="gameCanvas" width="960" height="500" aria-label="Game platform phiêu lưu"></canvas>
+      <div class="hud" id="hud">
+        <div class="meter-card">
+          <div class="meter-label"><span>❤️ SINH LỰC</span><span id="hpText">200 / 200</span></div>
+          <div class="meter"><div class="meter-fill" id="hpFill"></div></div>
+          <div class="meter-label"><span>✨ NĂNG LƯỢNG</span><span id="mpText">200 / 200</span></div>
+          <div class="meter"><div class="meter-fill" id="mpFill"></div></div>
+        </div>
+        <div class="level-card"><strong id="levelLabel">Màn 1 / 3</strong><span id="questionLabel">📖 0 / 10 câu</span><br><span id="questionTimerLabel">⏳ 20s</span><br><span id="scoreLabel">⭐ 0 điểm</span><br><span id="timerLabel">⏱ 00:00</span><br><span id="streakLabel">🔥 Chuỗi: 0</span><br><span id="weaponLabel">🗡️ Kiếm cơ bản</span></div>
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="overlay open" id="overlay"></div>
+    </section>
+    <div class="touch-controls" aria-label="Điều khiển cảm ứng">
+      <div class="touch-group">
+        <button class="touch" data-hold="left" aria-label="Đi trái">◀</button>
+        <button class="touch" data-hold="right" aria-label="Đi phải">▶</button>
+      </div>
+      <div class="touch-group">
+        <button class="touch" data-action="jump">⬆</button>
+        <button class="touch action" data-action="attack">⚔ Đánh</button>
+        <button class="touch action" data-action="special">✨ Phép</button>
+      </div>
+    </div>
+    <div class="controls-legend">
+      <span><span class="key">A/D</span> hoặc <span class="key">←/→</span> di chuyển</span>
+      <span><span class="key">Space</span> nhảy · <span class="key">J</span> kiếm · <span class="key">K</span> Pink Slash</span>
+      <span><span class="key">P</span> tạm dừng</span>
+    </div>
+    <div class="footer-note">The KingDom-Practice with MinhVy · Bản chơi thử gồm 3 màn</div>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const canvas = document.querySelector("#gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.querySelector("#overlay");
+      const hud = document.querySelector("#hud");
+      const toastNode = document.querySelector("#toast");
+      const hpFill = document.querySelector("#hpFill");
+      const mpFill = document.querySelector("#mpFill");
+      const hpText = document.querySelector("#hpText");
+      const mpText = document.querySelector("#mpText");
+      const levelLabel = document.querySelector("#levelLabel");
+      const timerLabel = document.querySelector("#timerLabel");
+      const streakLabel = document.querySelector("#streakLabel");
+      const questionLabel = document.querySelector("#questionLabel");
+      const questionTimerLabel = document.querySelector("#questionTimerLabel");
+      const WORLD = 2220;
+      const FLOOR = 410;
+      const CAGE_X = 2010;
+      const QUIZ_POINTS = [220,360,500,640,780,920,1060,1200,1340,1480];
+      const armorOptions = {
+        male:[["ruby","Ruby Armor","🟥","#b94358","#f08086"],["gold","Golden Armor","🟨","#c9973e","#f4d276"],["rose","Rose Armor","🌸","#c64f88","#f28db6"]],
+        female:[["ruby","Ruby Armor","🟥","#b94358","#f08086"],["gold","Golden Armor","🟨","#c9973e","#f4d276"],["rose","Rose Armor","🌸","#c64f88","#f28db6"]]
+      };
+      const weapons = {
+        sword:{name:"Kiếm cơ bản",emoji:"🗡️",damage:34,speed:.36,range:85,skill:"Pink Slash",cost:40,cooldown:1.1},
+        hammer:{name:"War Hammer",emoji:"🔨",damage:52,speed:.72,range:95,skill:"Earthquake",cost:50,cooldown:1.5},
+        dual:{name:"Dual Blades",emoji:"⚔️",damage:25,speed:.23,range:78,skill:"Shadow Dance",cost:40,cooldown:1.2},
+        axe:{name:"Battle Axe",emoji:"🪓",damage:47,speed:.62,range:105,skill:"Heavy Strike",cost:45,cooldown:1.4},
+        bow:{name:"Magic Bow",emoji:"🏹",damage:27,speed:.48,range:360,skill:"Magic Arrow",cost:35,cooldown:1.0}
+      };
+      function loadSettings() {
+        try { return JSON.parse(localStorage.getItem("pinkKingdomSettings")||"{}"); }
+        catch(error) { console.warn("Saved audio settings could not be read",error); return {}; }
+      }
+      const levels = [
+        { name:"Rừng Hồng", english:"PINK FOREST", topic:"Present Simple", boss:"Thạch Dẻo Rừng", bossEmoji:"🟢", princess:"Công chúa Hoa Mai", dress:"👸🏻", sky:"#c9eddb", hill:"#92d0ac", ground:"#78b77f", flower:"🌸",
+          questions:[
+            {q:"She _____ to school every morning.",a:["go","goes","going","gone"],c:1,e:"Present Simple nói về thói quen. Với he, she, it, động từ thường thêm -s hoặc -es."},
+            {q:"My friends _____ football on Sundays.",a:["plays","playing","play","played"],c:2,e:"Chủ ngữ số nhiều (my friends) dùng động từ nguyên mẫu trong Present Simple."},
+            {q:"_____ your brother like strawberry cake?",a:["Do","Does","Is","Has"],c:1,e:"Câu hỏi Present Simple với chủ ngữ ngôi thứ ba số ít dùng Does + động từ nguyên mẫu."}
+            ,{q:"Water _____ at 100°C.",a:["boil","boils","is boiling","boiled"],c:1,e:"Present Simple diễn tả sự thật hiển nhiên. Water là chủ ngữ số ít nên động từ thêm -s."}
+            ,{q:"He _____ meat because he is a vegetarian.",a:["don't eat","doesn't eat","isn't eat","not eats"],c:1,e:"Phủ định với he dùng doesn't + động từ nguyên mẫu: doesn't eat."}
+            ,{q:"Mia often _____ her grandmother after school.",a:["visit","visits","is visiting","visited"],c:1,e:"Often diễn tả tần suất/thói quen; Mia là ngôi thứ ba số ít nên dùng visits."}
+            ,{q:"My parents _____ in a small bookshop.",a:["works","work","are work","working"],c:1,e:"My parents là chủ ngữ số nhiều, dùng động từ nguyên mẫu work."}
+            ,{q:"Where _____ Anna live?",a:["do","does","is","has"],c:1,e:"Câu hỏi về thói quen với chủ ngữ Anna dùng does; động từ chính giữ nguyên mẫu live."}
+            ,{q:"The sun _____ in the east.",a:["rise","rises","is rising","rose"],c:1,e:"Sự thật hiển nhiên dùng Present Simple; the sun là ngôi thứ ba số ít nên dùng rises."}
+            ,{q:"I _____ coffee in the evening.",a:["doesn't drink","don't drink","am not drink","not drinks"],c:1,e:"Với I, câu phủ định Present Simple dùng don't + động từ nguyên mẫu."}
+          ]},
+        { name:"Làng Kẹo", english:"CANDY VILLAGE", topic:"Present Continuous", boss:"Quái Kẹo Dẻo", bossEmoji:"🍬", princess:"Công chúa Kẹo Bông", dress:"👸🏼", sky:"#ffe0ec", hill:"#f5aeca", ground:"#df8eaf", flower:"🍭",
+          questions:[
+            {q:"Look! The little dragon _____ over the castle.",a:["flies","is flying","flew","fly"],c:1,e:"Present Continuous diễn tả việc đang xảy ra lúc nói: am/is/are + V-ing."},
+            {q:"We _____ a new grammar game right now.",a:["make","made","are making","makes"],c:2,e:"We đi với are; hành động đang diễn ra dùng are + making."},
+            {q:"Why _____ the guards _____ so loudly?",a:["do / laugh","are / laughing","is / laugh","did / laughing"],c:1,e:"Câu hỏi Present Continuous đảo are lên trước chủ ngữ: are + subject + V-ing."}
+            ,{q:"I _____ a letter to the princess at the moment.",a:["write","am writing","writes","wrote"],c:1,e:"At the moment báo hiệu hành động đang diễn ra: am + writing."}
+            ,{q:"The children _____ in the garden now.",a:["are playing","play","plays","played"],c:0,e:"The children là số nhiều; Present Continuous dùng are + V-ing."}
+            ,{q:"Listen! Someone _____ at the door.",a:["knocks","is knocking","knocked","knock"],c:1,e:"Listen! chỉ ra điều đang xảy ra ngay lúc nói: is + knocking."}
+            ,{q:"Mum _____ dinner, so please be quiet.",a:["cooks","cooked","is cooking","cook"],c:2,e:"Việc đang diễn ra ở hiện tại dùng is + cooking."}
+            ,{q:"_____ they _____ for the bus right now?",a:["Do / wait","Are / waiting","Is / waiting","Did / wait"],c:1,e:"Câu hỏi với they dùng Are + chủ ngữ + V-ing."}
+            ,{q:"Why _____ you _____ my pink pencil?",a:["are / using","do / using","is / use","did / uses"],c:0,e:"You đi với are; Present Continuous có dạng are + using."}
+            ,{q:"The baby _____ at the moment.",a:["doesn't sleep","isn't sleeping","not sleeping","don't sleep"],c:1,e:"Phủ định Present Continuous dùng am/is/are + not + V-ing; baby là số ít."}
+          ]},
+        { name:"Hồ Pha Lê", english:"CRYSTAL LAKE", topic:"Past Simple", boss:"Thủy Quái", bossEmoji:"🐉", princess:"Công chúa Pha Lê", dress:"👸🏽", sky:"#cce9f5", hill:"#83cbd5", ground:"#62a8b8", flower:"💎",
+          questions:[
+            {q:"Yesterday, the knight _____ a silver key.",a:["find","finds","found","finding"],c:2,e:"Yesterday cho biết thời điểm quá khứ. Find là động từ bất quy tắc, quá khứ là found."},
+            {q:"The princess _____ the lake last night.",a:["cross","crossed","crosses","crossing"],c:1,e:"Động từ có quy tắc cross thêm -ed để tạo Past Simple: crossed."},
+            {q:"_____ you see the moonlit castle yesterday?",a:["Did","Do","Were","Are"],c:0,e:"Câu hỏi Past Simple dùng Did + chủ ngữ + động từ nguyên mẫu."}
+            ,{q:"We _____ a beautiful shell on the beach last weekend.",a:["find","found","finds","finding"],c:1,e:"Last weekend diễn tả quá khứ; find là động từ bất quy tắc, dạng quá khứ là found."}
+            ,{q:"Lina _____ her homework before dinner yesterday.",a:["finish","finishes","finished","finishing"],c:2,e:"Động từ finish có quy tắc, thêm -ed trong Past Simple: finished."}
+            ,{q:"The friendly dragon _____ us across the lake.",a:["carry","carries","carried","carrying"],c:2,e:"Carry đổi y thành i rồi thêm -ed ở Past Simple: carried."}
+            ,{q:"They _____ the old tower because it was locked.",a:["didn't enter","don't entered","weren't enter","not entered"],c:0,e:"Phủ định Past Simple dùng didn't + động từ nguyên mẫu: didn't enter."}
+            ,{q:"_____ the wizard _____ the map last night?",a:["Did / draw","Does / drew","Was / draw","Did / drew"],c:0,e:"Câu hỏi Past Simple dùng Did + chủ ngữ + động từ nguyên mẫu draw."}
+            ,{q:"I _____ my best friend at the market two days ago.",a:["meet","meets","met","meeting"],c:2,e:"Meet là động từ bất quy tắc; dạng Past Simple là met."}
+            ,{q:"The crystal _____ brightly when the moon came out.",a:["shine","shone","shines","shining"],c:1,e:"Shine là động từ bất quy tắc; dạng quá khứ là shone."}
+          ]}
+      ];
+      const state = {
+        screen:"menu", level:0, player:null, mobs:[], items:[], projectiles:[], camera:0, gateOpen:false,
+        hp:200, mp:200, streak:0, answered:[], seen:new Set(), runTime:0, lastFrame:0,
+        invulnerable:0, attackCooldown:0, specialCooldown:0, question:null, quizResolved:false,
+        quizSource:"gate", questionCount:0, notebook:[], princesses:0, toastTimer:0, keys:{}, bossAwake:false,
+        bossDefeated:false, cageOpened:false, rescueTimer:0,
+        username:"", gender:"male", armor:"rose", weapon:"sword", levelLayouts:[],
+        runId:0, score:0, correct:0, incorrect:0, timeouts:0, attempted:0, restarts:0, monstersDefeated:0,
+        awardedCheckpoints:new Set(), questionTime:20, obstacles:[], weaponPickup:null, weaponOffered:false,
+        resolvedWeaponLevels:new Set(),
+        shakeTimer:0,
+        settings:{master:70,music:35,sfx:70,voice:60,muted:false,...loadSettings()},
+        audio:null,
+        musicTimer:null,
+        completedRunSaved:false,
+        completedRuns:JSON.parse(localStorage.getItem("pinkKingdomRuns") || "[]"),
+        modalReturnScreen:null, modalReturnHTML:""
+      };
+      const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+      const formatTime = seconds => {
+        const total = Math.floor(seconds);
+        return `${String(Math.floor(total/60)).padStart(2,"0")}:${String(total%60).padStart(2,"0")}`;
+      };
+      function showToast(message) {
+        toastNode.textContent = message;
+        toastNode.classList.add("show");
+        state.toastTimer = 1.8;
+      }
+      function playSound(kind) {
+        if(state.settings.muted || state.settings.master===0 || state.settings.sfx===0) return;
+        const AudioContext=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContext) return;
+        try {
+          state.audio ||= new AudioContext();
+          if(state.audio.state==="suspended") state.audio.resume().catch(error=>console.warn("Audio context could not resume",error));
+          const ctx=state.audio, now=ctx.currentTime;
+          const notes={sword:[520,.09,"triangle"],hammer:[145,.18,"sawtooth"],dual:[720,.06,"triangle"],axe:[220,.16,"sawtooth"],bow:[880,.12,"sine"],magic:[640,.18,"sine"],damage:[110,.2,"sawtooth"],monsterHit:[260,.1,"square"],monsterDeath:[180,.3,"triangle"],correct:[880,.2,"sine"],wrong:[190,.22,"square"],countdown:[660,.06,"sine"],boss:[95,.45,"sawtooth"],rescue:[1050,.3,"sine"],level:[740,.4,"triangle"],victory:[920,.55,"sine"],quake:[120,.28,"sawtooth"]};
+          const [frequency,duration,wave]=notes[kind]||notes.magic;
+          const oscillator=ctx.createOscillator(), gain=ctx.createGain();
+          oscillator.type=wave; oscillator.frequency.setValueAtTime(frequency,now);
+          oscillator.frequency.exponentialRampToValueAtTime(Math.max(45,frequency*.62),now+duration);
+          gain.gain.setValueAtTime(.0001,now);
+          gain.gain.exponentialRampToValueAtTime(Math.min(.12,state.settings.master/100*state.settings.sfx/100*.14),now+.012);
+          gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+          oscillator.connect(gain); gain.connect(ctx.destination);
+          oscillator.start(now); oscillator.stop(now+duration+.01);
+        } catch(error) { console.warn("Audio effect unavailable",error); }
+      }
+      function unlockAudio() {
+        try {
+          const AudioContext=window.AudioContext||window.webkitAudioContext;
+          if(!AudioContext) return;
+          state.audio ||= new AudioContext();
+          if(state.audio.state==="suspended") state.audio.resume().catch(error=>console.warn("Audio context could not resume",error));
+          state.audioUnlocked=true;
+        } catch(error) { console.warn("Audio context could not be opened",error); }
+      }
+      function updateAudioButton() {
+        const button=document.querySelector("#audioButton");
+        if(button) {
+          button.textContent=state.settings.muted?"🔇 Đã tắt":"🔊 Âm thanh";
+          button.setAttribute("aria-pressed",String(!state.settings.muted));
+        }
+      }
+      function startMusic() {
+        if(state.musicTimer) clearInterval(state.musicTimer);
+        const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];
+        let note=0;
+        state.musicTimer=setInterval(()=>{
+          if(state.screen!=="playing"||state.settings.muted||!state.settings.master||!state.settings.music) return;
+          const AudioContext=window.AudioContext||window.webkitAudioContext;
+          if(!AudioContext) return;
+          try {
+            state.audio ||= new AudioContext();
+            if(state.audio.state==="suspended") state.audio.resume().catch(error=>console.warn("Audio context could not resume",error));
+            const ctx=state.audio, osc=ctx.createOscillator(), gain=ctx.createGain(), now=ctx.currentTime;
+            osc.type="sine"; osc.frequency.value=melody[note++%melody.length];
+            gain.gain.setValueAtTime(.0001,now);
+            gain.gain.exponentialRampToValueAtTime(.018*state.settings.master/100*state.settings.music/100,now+.03);
+            gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now+.5);
+          } catch(error) { console.warn("Background music unavailable",error); }
+        },620);
+      }
+      function speakTaunt() {
+        if(state.settings.muted||state.settings.voice===0||!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const voice=new SpeechSynthesisUtterance(["Oops! Try again!","Haha! Not quite!","Back to the beginning, my friend!"][Math.floor(Math.random()*3)]);
+        voice.volume=state.settings.voice/100*state.settings.master/100; voice.rate=1.08; voice.pitch=1.15;
+        window.speechSynthesis.speak(voice);
+      }
+      function setOverlay(html) {
+        overlay.innerHTML = html;
+        overlay.classList.add("open");
+      }
+      function closeOverlay() { overlay.classList.remove("open"); }
+      function updateHud() {
+        hpFill.style.width = `${state.hp/2}%`;
+        mpFill.style.width = `${state.mp/2}%`;
+        hpText.textContent = `${Math.floor(state.hp)} / 200`;
+        mpText.textContent = `${Math.floor(state.mp)} / 200`;
+        levelLabel.textContent = `Màn ${state.level+1} / 3`;
+        questionLabel.textContent = `📖 ${state.questionCount} / 10 câu`;
+        document.querySelector("#scoreLabel").textContent=`⭐ ${state.score} điểm`;
+        timerLabel.textContent = `⏱ ${formatTime(state.runTime)}`;
+        streakLabel.textContent = `🔥 Chuỗi: ${state.streak}`;
+        questionTimerLabel.textContent = `⏳ ${Math.ceil(state.questionTime)}s`;
+        const weaponLabel=document.querySelector("#weaponLabel");
+        if(weaponLabel) weaponLabel.textContent=`${weapons[state.weapon].emoji} ${weapons[state.weapon].name}`;
+      }
+      function newPlayer() {
+        return {x:90,y:FLOOR-62,w:40,h:62,vx:0,vy:0,face:1,onGround:true,blink:0,swingTimer:0,magicFlash:0};
+      }
+      function startRun() {
+        unlockAudio();
+        state.settings.muted=false;
+        localStorage.setItem("pinkKingdomSettings",JSON.stringify(state.settings));
+        updateAudioButton();
+        playSound("level");
+        state.runId++;
+        state.hp=200; state.mp=200; state.streak=0; state.runTime=0; state.level=0;
+        state.answered=[]; state.seen.clear(); state.notebook=[]; state.princesses=0;
+        state.score=0; state.correct=0; state.incorrect=0; state.timeouts=0; state.attempted=0; state.restarts=0; state.monstersDefeated=0;
+        state.completedRunSaved=false;
+        state.awardedCheckpoints.clear(); state.weapon="sword"; state.levelLayouts=levels.map(()=>generateLayout());
+        state.resolvedWeaponLevels.clear();
+        loadLevel(0);
+        startMusic();
+      }
+      function generateLayout() {
+        const types=["spikes","rock","branch","blade"];
+        return {
+          obstacles:[700,1180,1510].map((x,i)=>({x:x+Math.floor(Math.random()*90-45),type:types[Math.floor(Math.random()*types.length)],phase:Math.random()*Math.PI*2,hit:false})),
+          weaponX:Math.floor(950+Math.random()*380),
+          weapon:Object.keys(weapons).filter(key=>key!=="sword")[Math.floor(Math.random()*4)]
+        };
+      }
+      function restartLevel() {
+        state.restarts++; loadLevel(state.level);
+        showToast("Màn chơi bắt đầu lại — nhớ vị trí câu đố nhé!");
+      }
+      function loadLevel(index) {
+        state.level=index; state.player=newPlayer(); state.camera=0; state.gateOpen=false;
+        state.invulnerable=0; state.attackCooldown=0; state.specialCooldown=0; state.bossAwake=false;
+        state.questionCount=0; state.questionTime=20; state.projectiles=[]; state.bossDefeated=false; state.cageOpened=false; state.rescueTimer=0;
+        const layout=state.levelLayouts[index] || generateLayout();
+        state.obstacles=layout.obstacles.map(obstacle=>({...obstacle,hit:false}));
+        state.weaponPickup={x:layout.weaponX,type:layout.weapon,taken:state.resolvedWeaponLevels.has(index)};
+        state.weaponOffered=state.resolvedWeaponLevels.has(index);
+        state.mobs=[
+          {x:430,y:FLOOR-48,w:48,h:44,hp:60,maxHp:60,damage:20,speed:45,kind:"minion",emoji:"🧟",lastHit:0,dead:false,phase:0,left:370,right:530},
+          {x:970,y:FLOOR-50,w:52,h:48,hp:75,maxHp:75,damage:20,speed:50,kind:"minion",emoji:"💀",lastHit:0,dead:false,phase:0,left:900,right:1080},
+          {x:1390,y:FLOOR-52,w:56,h:50,hp:90,maxHp:90,damage:20,speed:55,kind:"minion",emoji:"👹",lastHit:0,dead:false,phase:0,left:1320,right:1515},
+          {x:1660,y:FLOOR-105,w:90,h:102,hp:150+index*40,maxHp:150+index*40,damage:20,speed:34,kind:"boss",emoji:levels[index].bossEmoji,lastHit:0,dead:false,phase:0,attackAnim:0,hitFlash:0}
+        ];
+        state.mobs.forEach(mob=>{mob.attackAnim=0;mob.hitFlash=0;});
+        state.items=[
+          {x:670,y:FLOOR-34,emoji:"💖",kind:"hp",taken:false},
+          {x:1180,y:FLOOR-34,emoji:"🔮",kind:"mp",taken:false}
+        ];
+        state.screen="playing"; hud.classList.add("active"); closeOverlay(); updateHud();
+      }
+      function menu() {
+        if(state.musicTimer) { clearInterval(state.musicTimer); state.musicTimer=null; }
+        state.screen="menu"; hud.classList.remove("active");
+        setOverlay(`<div class="panel"><div class="subline">Phiêu lưu · Chiến đấu · Học tiếng Anh</div><div class="hero-art">🛡️</div><h1>The KingDom</h1><p><b>Practice with MinhVy</b> — Vị Chúa Tể Bóng Tối đã bắt cóc các công chúa. Hãy vượt qua ba vùng đất, trả lời 10 câu hỏi mỗi màn, đánh bại trùm và chạm vào lồng để giải cứu công chúa!</p><div class="menu-buttons"><button class="button primary" data-action="intro">🌸 Bắt đầu phiêu lưu</button><button class="button soft" data-action="how">🎮 Cách chơi</button><button class="button soft" data-action="notebook">📖 Sổ tay ngữ pháp</button><button class="button soft" data-action="leaderboard">🏆 Bảng vàng</button><button class="button soft" data-action="settings">⚙️ Cài đặt âm thanh</button></div><p style="font-size:12px;color:#98758a;margin-bottom:0">Bản thử nghiệm: 3 màn chơi đầu tiên</p></div>`);
+      }
+      function showIntro() {
+        state.screen="creation";
+        const saved=localStorage.getItem("pinkKingdomUsername") || "";
+        state.username=saved.slice(0,16);
+        showCreation();
+      }
+      function showCreation() {
+        const options=armorOptions[state.gender];
+        const cards=options.map(([id,name,emoji,color,trim])=>`<button class="choice ${state.armor===id?"selected":""}" data-armor="${id}">${emoji} ${name}</button>`).join("");
+        const genderArt=state.gender==="male"?"🧑🏻‍🎤":"👩🏻‍🎤";
+        setOverlay(`<div class="panel"><div class="subline">Tạo nhân vật · Practice with MinhVy</div><h2>Chọn hiệp sĩ của bạn</h2><div class="hero-art" id="creationPreview">${genderArt} 🛡️</div><label class="field">Tên người chơi<input id="playerName" maxlength="16" autocomplete="nickname" value="${escapeHtml(state.username)}" placeholder="Tối đa 16 ký tự" required></label><div class="choice-row"><button class="choice ${state.gender==="male"?"selected":""}" data-gender="male">♂ Nam</button><button class="choice ${state.gender==="female"?"selected":""}" data-gender="female">♀ Nữ</button></div><div class="subline">Chọn giáp · Mỗi loại có chỉ số riêng</div><div class="choice-row">${cards}</div><div class="explanation">🟥 Ruby: +5% sát thương · 🟨 Golden: giảm 5% sát thương nhận · 🌸 Rose: hồi mana nhanh hơn</div><div class="panel-actions"><button class="button primary" data-action="confirmCharacter">Xác nhận và bắt đầu</button><button class="button" data-action="menu">Quay lại</button></div></div>`);
+      }
+      function showHow() {
+        setOverlay(`<div class="panel"><div class="subline">Hướng dẫn nhanh</div><h2>Trở thành hiệp sĩ</h2><div class="story-box">📖 Mỗi màn có 10 câu hỏi trong 20 giây. Sai/hết giờ trừ 5 điểm và khởi động lại màn; câu hỏi và vị trí bẫy được giữ nguyên.<br>🦘 Nhảy qua gai, đá lăn và bẫy sàn.<br>⚔️ Đánh quái; sau câu thứ 10, hạ boss rồi chạm lồng sắt ở cuối màn.<br>✨ Chiêu vũ khí tiêu tốn Mana. Có thể từ chối vũ khí mới.<br>🎒 Ruby tăng sát thương, Golden giảm sát thương, Rose hồi Mana.<br>📱 Điện thoại: nút cảm ứng. Máy tính: A/D hoặc ←/→, Space nhảy, J đánh, K chiêu, P tạm dừng.</div><div class="panel-actions"><button class="button primary" data-action="intro">Đã hiểu — chơi thôi!</button><button class="button" data-action="menu">Đóng</button></div></div>`);
+      }
+      function showSettings() {
+        state.modalReturnScreen=state.screen; state.modalReturnHTML=overlay.innerHTML;
+        if(state.screen==="playing") state.screen="paused";
+        setOverlay(`<div class="panel"><div class="subline">Âm thanh & trải nghiệm</div><h2>⚙️ Cài đặt</h2><div class="settings-row"><b>Âm lượng tổng</b><input type="range" min="0" max="100" value="${state.settings.master}" data-volume="master"></div><div class="settings-row"><b>Nhạc</b><input type="range" min="0" max="100" value="${state.settings.music}" data-volume="music"></div><div class="settings-row"><b>Hiệu ứng</b><input type="range" min="0" max="100" value="${state.settings.sfx}" data-volume="sfx"></div><div class="settings-row"><b>Giọng đọc</b><input type="range" min="0" max="100" value="${state.settings.voice}" data-volume="voice"></div><div class="panel-actions"><button class="button" data-action="toggleMute">${state.settings.muted?"Bật tiếng":"🔇 Tắt tiếng"}</button><button class="button primary" data-action="closeUtility">Xong</button></div></div>`);
+      }
+      function showWeaponOffer() {
+        const found=weapons[state.weaponPickup.type], current=weapons[state.weapon];
+        state.screen="weapon";
+        setOverlay(`<div class="panel"><div class="subline">✨ A NEW WEAPON HAS APPEARED!</div><div class="hero-art">${found.emoji}</div><h2>${found.name}</h2><div class="story-box"><b>Đòn đánh:</b> ${found.damage} sát thương · ${found.speed}s hồi chiêu · ${found.range} tầm đánh<br><b>Chiêu:</b> ${found.skill} · ${found.cost} Mana · hồi chiêu ${found.cooldown}s<br><hr><b>Đang dùng:</b> ${current.emoji} ${current.name} · ${current.damage} sát thương · ${current.speed}s hồi chiêu · ${current.range} tầm đánh</div><p>Bạn có muốn đổi vũ khí hiện tại không?</p><div class="panel-actions"><button class="button primary" data-action="equipWeapon">YES, EQUIP</button><button class="button" data-action="keepWeapon">NO, KEEP CURRENT WEAPON</button></div></div>`);
+      }
+      function showPause() {
+        if(state.screen!=="playing") return;
+        state.screen="paused";
+        setOverlay(`<div class="panel"><div class="hero-art">⏸️</div><h2>Tạm nghỉ</h2><p>Thời gian chơi đã được tạm dừng.</p><div class="panel-actions"><button class="button primary" data-action="resume">Tiếp tục</button><button class="button soft" data-action="settings">⚙️ Cài đặt</button><button class="button" data-action="restart">Chơi lại từ đầu</button><button class="button" data-action="menu">Về trang chính</button></div></div>`);
+      }
+      function openQuiz() {
+        if(state.screen!=="playing" || state.questionCount>=10) return;
+        state.player.x=Math.min(state.player.x,QUIZ_POINTS[state.questionCount]);
+        state.screen="quiz"; state.quizResolved=false; state.quizSource="gate";
+        const pool=levels[state.level].questions;
+        const questionIndex=state.questionCount;
+        state.question={...pool[questionIndex],index:questionIndex};
+        state.questionTime=20;
+        state.lastQuizTick=20;
+        playSound("countdown");
+        showQuiz();
+      }
+      function showQuiz() {
+        const q=state.question, topic=levels[state.level].topic;
+        setOverlay(`<div class="panel"><div class="subline">🪄 Câu hỏi ${state.questionCount+1} / 10 · Bẫy ngữ pháp</div><h2>${state.quizResolved?"Thử thách đã kết thúc":"Trả lời trong 20 giây"}</h2><div class="quiz-tags"><span class="tag">${topic}</span><span class="tag">${state.level===0?"A1–A2":"A2–B1"}</span><span class="tag">⏱ ${Math.ceil(state.questionTime)}s</span></div><div class="quiz-timer"><div id="questionTimerFill" style="width:${clamp(state.questionTime/20*100,0,100)}%"></div></div><div class="question">${q.q}</div><div class="answers">${q.a.map((answer,i)=>`<button class="answer" data-answer="${i}" ${state.quizResolved?"disabled":""}>${String.fromCharCode(65+i)}. ${answer}</button>`).join("")}</div>${state.quizResolved?`<div class="explanation"><b>${state.lastAnswerCorrect?(state.lastAnswerAwarded?"Chính xác! +10 điểm ✨":"Chính xác! Điểm câu này đã được tính trước đó ✨"):`${state.lastAnswerTimedOut?"Hết giờ!":"Chưa đúng!"} Đáp án là ${String.fromCharCode(65+q.c)}. ${q.a[q.c]}. 💡`}</b><br>${q.e}<br><b>Điểm: ${state.score}</b></div><div class="panel-actions"><button class="button primary" data-action="${state.lastAnswerCorrect?"unlock":"restartLevel"}">${state.lastAnswerCorrect?"Vượt qua chướng ngại":"Bắt đầu lại màn này"}</button></div>`:"<p style='font-size:12px;color:#99778d'>Đúng: +10 điểm · Sai hoặc hết giờ: −5 điểm và chơi lại màn này.</p>"}</div>`);
+      }
+      function answerQuiz(index,timedOut=false) {
+        if(state.screen!=="quiz" || state.quizResolved) return;
+        const correct=!timedOut&&index===state.question.c;
+        state.quizResolved=true; state.lastAnswerCorrect=correct; state.lastAnswerTimedOut=timedOut;
+        state.attempted++;
+        state.notebook.unshift({q:state.question.q,answer:timedOut?"Hết giờ":state.question.a[index],correct:state.question.a[state.question.c],topic:levels[state.level].topic,explanation:state.question.e,wasCorrect:correct});
+        if(correct) {
+          const checkpoint=`${state.runId}:${state.level}:${state.questionCount}`;
+          state.lastAnswerAwarded=!state.awardedCheckpoints.has(checkpoint);
+          state.correct++;
+          if(!state.awardedCheckpoints.has(checkpoint)) {
+            state.awardedCheckpoints.add(checkpoint); state.score+=10;
+          }
+          state.streak++;
+          playSound("correct");
+          if(state.armor==="rose") state.mp=Math.min(200,state.mp+3);
+          if(state.streak===3) { state.mp=Math.min(200,state.mp+10); showToast("Chuỗi 3! +10 năng lượng 🌟"); }
+          if(state.streak===5) { state.mp=Math.min(200,state.mp+20); showToast("Chuỗi 5! +20 năng lượng ✨"); }
+          if(state.streak===10) { state.hp=Math.min(200,state.hp+20); state.mp=Math.min(200,state.mp+20); showToast("Chuỗi 10! +20 máu và năng lượng 💖"); }
+          else if(state.streak!==3 && state.streak!==5) showToast("Giỏi lắm! Đáp án chính xác 🌸");
+        } else {
+          state.incorrect++; state.score-=5; if(timedOut) state.timeouts++;
+          state.streak=0; playSound("wrong"); speakTaunt();
+        }
+        updateHud(); showQuiz();
+      }
+      function unlockGate() {
+        if(state.screen!=="quiz"||!state.quizResolved||!state.lastAnswerCorrect) return;
+        state.questionCount++;
+        state.gateOpen=state.questionCount===10;
+        state.screen="playing"; closeOverlay(); updateHud();
+        showToast(state.questionCount===10?"Đã qua đủ 10 thử thách! Tìm và đánh bại trùm 💫":`Đúng rồi! ${state.questionCount}/10 thử thách hoàn thành 🌸`);
+      }
+      function gameOver() {
+        if(state.musicTimer) { clearInterval(state.musicTimer); state.musicTimer=null; }
+        state.screen="gameover"; hud.classList.remove("active");
+        playSound("damage");
+        setOverlay(`<div class="panel"><div class="hero-art">💔</div><div class="subline">Hành trình kết thúc</div><h2>Hiệp sĩ cần nghỉ ngơi!</h2><p>Cuộc phiêu lưu bắt đầu lại từ Màn 1. Cố lên, vương quốc đang trông chờ bạn.</p><div class="panel-actions"><button class="button primary" data-action="restart">🔄 Chơi lại từ Màn 1</button><button class="button" data-action="menu">Trang chính</button></div></div>`);
+      }
+      function accuracy() {
+        return state.attempted?Math.round(state.correct/state.attempted*100):0;
+      }
+      function levelComplete() {
+        state.screen="levelComplete"; state.princesses++; hud.classList.remove("active");
+        playSound("rescue"); setTimeout(()=>playSound("level"),260);
+        setOverlay(`<div class="panel"><div class="hero-art">${levels[state.level].dress} 🌸</div><div class="subline">Trùm đã bị đánh bại!</div><h2>Đã giải cứu ${levels[state.level].princess}!</h2><p>Màn ${state.level+1}: <b>${levels[state.level].name}</b><br>Thời gian hiện tại: <b>${formatTime(state.runTime)}</b> · Câu đúng: <b>${accuracy()}%</b></p><div class="panel-actions"><button class="button primary" data-action="${state.level===2?"finishDemo":"next"}">${state.level===2?"Hoàn tất bản chơi thử 🏰":"Tiếp tục hành trình →"}</button><button class="button" data-action="notebook">Xem sổ tay</button></div></div>`);
+      }
+      function winDemo() {
+        if(state.musicTimer) { clearInterval(state.musicTimer); state.musicTimer=null; }
+        state.screen="victory"; hud.classList.remove("active");
+        playSound("victory");
+        setOverlay(`<div class="panel"><div class="hero-art">👸🏻👸🏼👸🏽</div><div class="subline">Bạn đã hoàn thành bản thử nghiệm!</div><h2>Ba công chúa đã được giải cứu 🌟</h2><p>Hiệp sĩ: <b>${escapeHtml(state.username)}</b> · Điểm: <b>${state.score}</b><br>Thời gian: <b>${formatTime(state.runTime)}</b> · Chính xác: <b>${accuracy()}%</b><br>Đúng: ${state.correct} · Sai: ${state.incorrect} · Hết giờ: ${state.timeouts} · Tổng lượt: ${state.attempted}<br>Quái vật hạ gục: ${state.monstersDefeated} · Công chúa: ${state.princesses} · Chơi lại màn: ${state.restarts}<br><small>Demo hiện có 3/10 màn. Kỷ lục chỉ lưu cục bộ trên thiết bị này.</small></p><div class="panel-actions"><button class="button primary" data-action="saveRun" ${state.completedRunSaved?"disabled":""}>Lưu kỷ lục</button><button class="button" data-action="leaderboard">Xem bảng vàng</button><button class="button soft" data-action="menu">Trang chính</button></div></div>`);
+      }
+      function showNotebook() {
+        state.modalReturnScreen=state.screen;
+        state.modalReturnHTML=overlay.innerHTML;
+        if(state.screen==="playing") state.screen="paused";
+        const entries=state.notebook.length ? state.notebook.map(item=>`<div class="notebook-entry"><strong>${item.topic} · ${item.wasCorrect?"✅ Đúng":"❌ Sai"}</strong><br>${item.q}<br>Bạn chọn: ${item.answer} · Đáp án: ${item.correct}<br><span style="color:#816b86">${item.explanation}</span></div>`).join("") : "<p>Bạn chưa gặp câu đố nào. Hãy bắt đầu phiêu lưu để ghi chú bài học nhé!</p>";
+        setOverlay(`<div class="panel"><div class="subline">Ôn tập tiếng Anh</div><h2>📖 Sổ tay ngữ pháp</h2><div style="max-height:48vh;overflow:auto">${entries}</div><div class="panel-actions"><button class="button primary" data-action="closeNotebook">Đóng sổ tay</button></div></div>`);
+      }
+      function showLeaderboard() {
+        state.modalReturnScreen=state.screen;
+        state.modalReturnHTML=overlay.innerHTML;
+        if(state.screen==="playing") state.screen="paused";
+        const runs=[...state.completedRuns].sort((a,b)=>(b.score||0)-(a.score||0) || a.time-b.time || b.accuracy-a.accuracy);
+        const rows=runs.length?runs.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name)}</td><td>${r.gender==="female"?"Nữ":"Nam"}</td><td>${escapeHtml(r.armor||"rose")}</td><td>${r.score||0}</td><td>${formatTime(r.time)}</td><td>${r.accuracy}%</td><td>${r.correct||0}/${r.incorrect||0}/${r.timeouts||0}</td><td>${r.restarts||0}</td><td>${r.date}</td></tr>`).join(""):"<tr><td colspan='10'>Chưa có kỷ lục nào — hãy hoàn thành bản chơi thử!</td></tr>";
+        setOverlay(`<div class="panel"><div class="subline">Chỉ lưu kỷ lục hoàn thành</div><h2>🏆 THE GOLDEN HEROES</h2><p style="font-size:13px">Xếp hạng: điểm cao nhất, thời gian nhanh nhất, rồi độ chính xác. Kỷ lục lưu cục bộ; demo chưa có máy chủ.</p><div style="overflow:auto"><table class="table"><thead><tr><th>#</th><th>Hiệp sĩ</th><th>Giới tính</th><th>Giáp</th><th>Điểm</th><th>Thời gian</th><th>Đúng</th><th>Đ/S/HG</th><th>Restart</th><th>Ngày</th></tr></thead><tbody>${rows}</tbody></table></div><div class="panel-actions"><button class="button primary" data-action="closeUtility">Đóng</button></div></div>`);
+      }
+      function escapeHtml(text) { return String(text).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
+      function saveRun() {
+        if(state.screen!=="victory"||state.completedRunSaved) return;
+        state.completedRuns.push({runId:state.runId,name:state.username,gender:state.gender,armor:state.armor,score:state.score,time:Math.floor(state.runTime),accuracy:accuracy(),correct:state.correct,incorrect:state.incorrect,timeouts:state.timeouts,attempted:state.attempted,restarts:state.restarts,monstersDefeated:state.monstersDefeated,princesses:state.princesses,date:new Intl.DateTimeFormat("vi-VN").format(new Date())});
+        state.completedRunSaved=true;
+        state.completedRuns.sort((a,b)=>b.score-a.score || a.time-b.time || b.accuracy-a.accuracy);
+        state.completedRuns=state.completedRuns.slice(0,20);
+        localStorage.setItem("pinkKingdomRuns",JSON.stringify(state.completedRuns));
+        showToast("Đã lưu kỷ lục trên thiết bị 🏆"); winDemo();
+      }
+      function useItem(item) {
+        if(item.taken) return;
+        item.taken=true;
+        if(item.kind==="hp") { state.hp=Math.min(200,state.hp+40); showToast("Nhặt được Tim Hồng! +40 HP 💖"); }
+        else { state.mp=Math.min(200,state.mp+40); showToast("Nhặt được Pha Lê! +40 năng lượng 🔮"); }
+        updateHud();
+      }
+      function attack(special=false) {
+        if(state.screen!=="playing") return;
+        const weapon=weapons[state.weapon];
+        if(special) {
+          if(state.specialCooldown>0) return showToast("Pink Slash đang hồi chiêu!");
+          if(state.mp<weapon.cost) return showToast(`Chưa đủ năng lượng (cần ${weapon.cost})!`);
+          state.mp=Math.max(0,state.mp-weapon.cost); state.specialCooldown=weapon.cooldown;
+          state.player.magicFlash=.32; state.player.skillTimer=.42; state.player.skillType=state.weapon;
+          playSound(state.weapon==="hammer"?"hammer":state.weapon==="dual"?"dual":state.weapon==="axe"?"axe":state.weapon==="bow"?"bow":"magic");
+          playSound("magic");
+          if(state.weapon==="hammer"||state.weapon==="axe"||state.weapon==="dual") {
+            const range=state.weapon==="hammer"?180:state.weapon==="axe"?145:115;
+            const damage=state.weapon==="hammer"?48:state.weapon==="axe"?68:31;
+            state.mobs.filter(mob=>!mob.dead&&Math.abs(mob.x-state.player.x)<range).forEach(mob=>{
+              damageMob(mob,damage);
+              if(state.weapon==="dual") setTimeout(()=>damageMob(mob,damage),100);
+            });
+          } else {
+            state.projectiles.push({x:state.player.x+state.player.w/2,y:state.player.y+state.player.h*.48,vx:state.player.face*(state.weapon==="bow"?760:560),life:state.weapon==="bow"?weapon.range/760:.72,face:state.player.face,damage:state.weapon==="bow"?54:58,weapon:state.weapon,hit:new Set()});
+          }
+        } else {
+          if(state.attackCooldown>0) return;
+          state.attackCooldown=weapon.speed;
+          state.player.swingTimer=.28;
+          playSound(state.weapon==="sword"?"sword":state.weapon);
+        }
+        if(!special) {
+          if(state.weapon==="bow") {
+            state.projectiles.push({x:state.player.x+state.player.w/2,y:state.player.y+state.player.h*.45,vx:state.player.face*650,life:weapon.range/650,face:state.player.face,damage:weapon.damage,weapon:"bow",hit:new Set()});
+            updateHud(); return;
+          }
+          for(const mob of state.mobs) {
+            if(mob.dead) continue;
+            const dx=mob.x-state.player.x;
+            const damage=weapon.damage*(state.armor==="ruby"?1.05:1);
+            if(Math.abs(dx)<weapon.range && Math.sign(dx||1)===state.player.face) {
+              damageMob(mob,damage);
+            }
+          }
+        }
+        updateHud();
+        if(special) showToast(`${weapon.skill}! Chiêu thức đã kích hoạt ✨`);
+      }
+      function damageMob(mob,damage) {
+        if(mob.dead) return;
+        mob.hp-=damage; mob.hitFlash=.18;
+        mob.damageFloat=Math.round(damage); mob.damageFloatTimer=.55;
+        playSound("monsterHit");
+        if(mob.hp<=0) {
+          mob.dead=true; mob.deathTimer=.5; state.monstersDefeated++; playSound("monsterDeath");
+          if(mob.kind==="boss") {
+            state.bossDefeated=true;
+            state.mobs.forEach(other=>{if(other.kind!=="boss") other.dead=true;});
+            showToast("Trùm đã gục! Hãy tìm công chúa trong lồng sắt 👸");
+          }
+        }
+      }
+      function update(dt) {
+        if(state.screen!=="playing") return;
+        state.runTime+=dt;
+        if(state.armor==="rose") state.mp=Math.min(200,state.mp+2*dt);
+        const p=state.player;
+        const left=state.keys.left||state.keys.ArrowLeft;
+        const right=state.keys.right||state.keys.ArrowRight;
+        p.vx=(right?1:0)-(left?1:0);
+        if(p.vx) p.face=Math.sign(p.vx);
+        p.x=clamp(p.x+p.vx*230*dt,0,WORLD-p.w);
+        p.vy+=850*dt; p.y+=p.vy*dt;
+        if(p.y+p.h>=FLOOR) { p.y=FLOOR-p.h; p.vy=0; p.onGround=true; }
+        if(state.invulnerable>0) state.invulnerable-=dt;
+        if(state.attackCooldown>0) state.attackCooldown-=dt;
+        if(state.specialCooldown>0) state.specialCooldown-=dt;
+        if(state.shakeTimer>0) state.shakeTimer-=dt;
+        if(p.swingTimer>0) p.swingTimer-=dt;
+        if(p.magicFlash>0) p.magicFlash-=dt;
+        if(p.skillTimer>0) p.skillTimer-=dt;
+        if(state.questionCount<10&&p.x>=QUIZ_POINTS[state.questionCount]) { openQuiz(); return; }
+        const bossAppears=state.questionCount===10&&p.x>1550&&!state.bossDefeated;
+        if(bossAppears&&!state.bossAwake) playSound("boss");
+        state.bossAwake=bossAppears;
+        const now=performance.now();
+        for(const mob of state.mobs) {
+          if(mob.dead) continue;
+          if(mob.kind==="boss"&&!state.bossAwake) continue;
+          if(mob.attackAnim>0) mob.attackAnim-=dt;
+          if(mob.hitFlash>0) mob.hitFlash-=dt;
+          if(mob.damageFloatTimer>0) mob.damageFloatTimer-=dt;
+          const dx=p.x-mob.x, dist=Math.abs(dx);
+          if(dist<430) {
+            mob.x+=Math.sign(dx)*mob.speed*dt;
+            mob.x=clamp(mob.x,mob.left??1550,mob.right??1830);
+            if(dist<mob.w*.55+p.w*.4 && now-mob.lastHit>1050 && state.invulnerable<=0) {
+              mob.lastHit=now; state.hp=Math.max(0,state.hp-Math.ceil(mob.damage*(state.armor==="gold"?0.95:1))); state.invulnerable=.9;
+              mob.attackAnim=.38;
+              state.shakeTimer=.16;
+              playSound("damage");
+              showToast("Quái vật tấn công! -20 HP 💥"); updateHud();
+              if(state.hp===0) { gameOver(); return; }
+            }
+          }
+          mob.phase+=dt;
+        }
+        for(const wave of state.projectiles) {
+          wave.x+=wave.vx*dt; wave.life-=dt;
+          for(const mob of state.mobs) {
+            if(mob.dead||wave.hit.has(mob)||Math.abs(wave.x-(mob.x+mob.w/2))>mob.w/2+24||Math.abs(wave.y-(mob.y+mob.h/2))>mob.h/2+24) continue;
+            wave.hit.add(mob); damageMob(mob,wave.damage);
+          }
+        }
+        state.projectiles=state.projectiles.filter(wave=>wave.life>0&&wave.x>-30&&wave.x<WORLD+30);
+        for(const item of state.items) if(!item.taken&&Math.abs(p.x-item.x)<40) useItem(item);
+        for(const obstacle of state.obstacles) {
+          if(obstacle.hit||Math.abs((p.x+p.w/2)-obstacle.x)>27||p.y+p.h<FLOOR-28) continue;
+          obstacle.hit=true; state.hp=Math.max(0,state.hp-Math.ceil(20*(state.armor==="gold"?.95:1)));
+          state.invulnerable=.85; playSound("damage"); showToast("Bẫy vật lý! Lần sau hãy nhảy qua nhé ⚠️"); updateHud();
+          if(state.hp===0) { gameOver(); return; }
+        }
+        if(state.weaponPickup&&!state.weaponPickup.taken&&!state.weaponOffered&&Math.abs(p.x-state.weaponPickup.x)<42) {
+          state.weaponOffered=true; showWeaponOffer(); return;
+        }
+        if(state.bossDefeated&&!state.cageOpened&&Math.abs((p.x+p.w/2)-CAGE_X)<42) {
+          state.cageOpened=true; state.rescueTimer=0; showToast("Lồng sắt mở ra! Công chúa được tự do 💖");
+        }
+        if(state.cageOpened) {
+          state.rescueTimer+=dt;
+          if(state.rescueTimer>1.1) { levelComplete(); return; }
+        }
+        state.camera=clamp(p.x-350,0,WORLD-canvas.width);
+        if(state.toastTimer>0) { state.toastTimer-=dt; if(state.toastTimer<=0) toastNode.classList.remove("show"); }
+        updateHud();
+      }
+      function roundedRect(x,y,w,h,r,color) {
+        ctx.fillStyle=color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
+      }
+      function drawBackground(level) {
+        const data=levels[level];
+        const grad=ctx.createLinearGradient(0,0,0,500); grad.addColorStop(0,data.sky); grad.addColorStop(1,"#fff4ef");
+        ctx.fillStyle=grad; ctx.fillRect(0,0,960,500);
+        for(let i=0;i<7;i++) {
+          const x=((i*270-state.camera*.18)%(1200)+1200)%1200-120;
+          ctx.fillStyle="#ffffff78"; ctx.beginPath(); ctx.ellipse(x,95+i%3*38,50,16,0,0,Math.PI*2); ctx.ellipse(x+25,88+i%3*38,26,19,0,0,Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle=data.hill;
+        for(let i=0;i<5;i++) {
+          const x=((i*430-state.camera*.35)%(1400)+1400)%1400-200;
+          ctx.beginPath(); ctx.ellipse(x,365,245,145,0,Math.PI,0); ctx.fill();
+        }
+        // Distant candy-colored towers and trees make each zone recognizable without external assets.
+        for(let i=0;i<8;i++) {
+          const x=((i*290+95-state.camera*.52)%(1500)+1500)%1500-230;
+          if(level===1) {
+            roundedRect(x,245,58,125,16,"#f8f2ff"); roundedRect(x+8,218,42,38,12,"#e7c8ed");
+            ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(x+29,239,11,Math.PI,0); ctx.fill();
+            ctx.fillStyle="#d77d9e"; ctx.fillRect(x+23,310,13,35);
+          } else {
+            ctx.fillStyle=level===2?"#74bac8":"#76ae84";
+            ctx.fillRect(x+21,280,18,100);
+            ctx.beginPath(); ctx.arc(x+30,270,42,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle=level===2?"#d6f7ff":"#f3a5c4";
+            for(let j=0;j<5;j++) { ctx.beginPath(); ctx.arc(x+30+Math.cos(j*1.25)*28,270+Math.sin(j*1.25)*25,8,0,Math.PI*2); ctx.fill(); }
+          }
+        }
+        ctx.fillStyle=data.ground; ctx.fillRect(0,FLOOR,960,90);
+        ctx.fillStyle="#ffffff75"; ctx.fillRect(0,FLOOR,960,8);
+        for(let i=0;i<18;i++) {
+          const x=((i*83-state.camera)%(980)+980)%980;
+          ctx.font="20px sans-serif"; ctx.fillText(data.flower,x,FLOOR+36+(i%2)*18);
+        }
+        for(let i=0;i<QUIZ_POINTS.length;i++) {
+          const x=QUIZ_POINTS[i]-state.camera;
+          ctx.globalAlpha=i<state.questionCount?.85:.55;
+          ctx.fillStyle=i<state.questionCount?"#fff2a8":"#e8c8ed";
+          ctx.beginPath(); ctx.ellipse(x,FLOOR+7,20,7,0,0,Math.PI*2); ctx.fill();
+          ctx.font="17px sans-serif"; ctx.textAlign="center"; ctx.fillText(i<state.questionCount?"✨":"✦",x,FLOOR-5);
+        }
+        for(const obstacle of state.obstacles) {
+          const x=obstacle.x-state.camera, pulse=Math.sin(performance.now()/170+obstacle.phase)*3;
+          if(x<-50||x>1010) continue;
+          ctx.save(); ctx.globalAlpha=obstacle.hit?.45:1;
+          if(obstacle.type==="spikes") {
+            ctx.fillStyle="#a65c83";
+            for(let spike=0;spike<3;spike++) {
+              ctx.beginPath(); ctx.moveTo(x-21+spike*14,FLOOR); ctx.lineTo(x-14+spike*14,FLOOR-23); ctx.lineTo(x-7+spike*14,FLOOR); ctx.fill();
+            }
+          } else {
+            const icons={rock:"🪨",branch:"🌿",blade:"🪓"};
+            ctx.font="29px sans-serif";
+            const bob=obstacle.type==="blade"?Math.sin(performance.now()/310+obstacle.phase)*14:pulse;
+            ctx.fillText(icons[obstacle.type],x-14,FLOOR-9+bob);
+          }
+          ctx.restore();
+        }
+        if(state.weaponPickup&&!state.weaponPickup.taken) {
+          const x=state.weaponPickup.x-state.camera;
+          ctx.font="30px sans-serif"; ctx.textAlign="center"; ctx.fillText(weapons[state.weaponPickup.type].emoji,x,FLOOR-13+Math.sin(performance.now()/220)*5);
+          ctx.font="11px sans-serif"; ctx.fillStyle="#713f65"; ctx.fillText("VŨ KHÍ MỚI",x,FLOOR-49); ctx.textAlign="left";
+        }
+        ctx.globalAlpha=1; ctx.textAlign="left";
+        drawPrincessCage();
+        ctx.font="48px sans-serif"; ctx.fillText("🏰",2150-state.camera,320);
+      }
+      function drawPrincessCage() {
+        const x=CAGE_X-state.camera, y=FLOOR-105;
+        if(x<-100||x>1050) return;
+        const opened=state.cageOpened?clamp(state.rescueTimer/.75,0,1):0;
+        roundedRect(x-48,y-8,96,10,5,"#946987");
+        ctx.fillStyle="#a77c9d"; ctx.beginPath(); ctx.arc(x,y+3,45,Math.PI,0); ctx.fill();
+        ctx.fillStyle="#fff0f7"; ctx.fillRect(x-39,y+3,78,91);
+        ctx.font="42px sans-serif"; ctx.textAlign="center";
+        ctx.fillText(levels[state.level].dress,x,y+65);
+        ctx.strokeStyle="#8e7191"; ctx.lineWidth=5;
+        ctx.beginPath(); ctx.moveTo(x-42,y+8); ctx.lineTo(x-42,y+94); ctx.moveTo(x+42,y+8); ctx.lineTo(x+42,y+94);
+        ctx.stroke();
+        if(!state.cageOpened||opened<.7) {
+          const spread=opened*48;
+          for(let bar=-2;bar<=2;bar++) {
+            const bx=x+bar*15+(bar<0?-spread:bar>0?spread:0);
+            ctx.beginPath(); ctx.moveTo(bx,y+8); ctx.lineTo(bx,y+94); ctx.stroke();
+          }
+        }
+        if(!state.bossDefeated) {
+          ctx.font="20px sans-serif"; ctx.fillText("🔒",x,y+59);
+        } else if(!state.cageOpened) {
+          ctx.font="13px sans-serif"; ctx.fillStyle="#5c3e59"; ctx.fillText("CHẠM VÀO LỒNG",x,y-20);
+        } else if(state.rescueTimer<.8) {
+          ctx.font="22px sans-serif"; ctx.fillText("✨",x+36,y-14);
+        }
+        ctx.textAlign="left";
+      }
+      function drawHero() {
+        const p=state.player, x=p.x-state.camera, y=p.y;
+        if(state.invulnerable>0&&Math.floor(performance.now()/90)%2===0) return;
+        const palette=armorOptions[state.gender].find(option=>option[0]===state.armor)||armorOptions.male[2];
+        const metal=palette[3], trim=palette[4], walk=Math.abs(p.vx)>0?Math.sin(performance.now()/55)*3:Math.sin(performance.now()/300)*1.5;
+        // Chibi armor silhouette changes with the selected armor; identity stays independent.
+        ctx.fillStyle=trim; ctx.beginPath(); ctx.moveTo(x+12,y+23); ctx.lineTo(x-3,y+55+walk); ctx.lineTo(x+30,y+48); ctx.closePath(); ctx.fill();
+        if(state.gender==="female") {
+          ctx.fillStyle=metal; ctx.beginPath(); ctx.moveTo(x+8,y+28+walk); ctx.lineTo(x+35,y+28+walk); ctx.lineTo(x+31,y+52+walk); ctx.lineTo(x+12,y+52+walk); ctx.closePath(); ctx.fill();
+          ctx.fillStyle=trim; ctx.font="11px sans-serif"; ctx.fillText("✿",x+17,y+44+walk);
+          ctx.fillStyle="#80506a"; ctx.beginPath(); ctx.arc(x+37,y+15+walk,7,0,Math.PI*2); ctx.fill();
+        } else {
+          roundedRect(x+8,y+28+walk,27,25,8,metal);
+          ctx.fillStyle="#654555"; ctx.fillRect(x+7,y+11+walk,4,10); ctx.fillRect(x+34,y+11+walk,4,10);
+        }
+        roundedRect(x+8,y+47+walk,12,12,4,trim); roundedRect(x+24,y+47-walk,12,12,4,trim);
+        roundedRect(x+7,y+1+walk,30,31,11,"#f1d6b7");
+        if(state.armor==="ruby") {
+          ctx.fillStyle=metal; ctx.beginPath(); ctx.moveTo(x+5,y+10); ctx.lineTo(x+9,y-7); ctx.lineTo(x+20,y+4); ctx.lineTo(x+35,y-5); ctx.lineTo(x+40,y+10); ctx.closePath(); ctx.fill();
+          roundedRect(x+1,y+27,10,12,4,trim); roundedRect(x+31,y+27,10,12,4,trim);
+        } else if(state.armor==="gold") {
+          roundedRect(x+5,y-3,34,14,7,metal); ctx.fillStyle=trim; ctx.beginPath(); ctx.moveTo(x+20,y-12); ctx.lineTo(x+14,y+3); ctx.lineTo(x+26,y+3); ctx.fill();
+          roundedRect(x+1,y+26,12,13,5,trim); roundedRect(x+29,y+26,12,13,5,trim);
+        } else {
+          roundedRect(x+5,y+5+walk,34,13,8,metal);
+          ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(x+19,y+10,3,0,Math.PI*2); ctx.arc(x+28,y+10,3,0,Math.PI*2); ctx.fill();
+          roundedRect(x+2,y+26,10,11,5,trim); roundedRect(x+30,y+26,10,11,5,trim);
+        }
+        ctx.fillStyle="#56607a"; ctx.fillRect(x+8,y+15,28,4);
+        ctx.fillStyle="#533750"; ctx.fillRect(x+15,y+12+walk,3,4); ctx.fillRect(x+28,y+12+walk,3,4);
+        ctx.fillStyle="#ef8baa"; ctx.fillRect(x+18,y+23,10,3);
+        if(p.magicFlash>0) {
+          ctx.globalAlpha=p.magicFlash/.32*.55;
+          ctx.fillStyle="#ff75b1"; ctx.beginPath(); ctx.arc(x+21,y+30,45,0,Math.PI*2); ctx.fill();
+          ctx.globalAlpha=1;
+        }
+        if(p.skillTimer>0) {
+          const progress=1-p.skillTimer/.42;
+          ctx.save(); ctx.globalAlpha=1-progress*.7; ctx.lineWidth=5;
+          if(p.skillType==="hammer") {
+            ctx.strokeStyle="#c1956c"; ctx.beginPath(); ctx.ellipse(x+20,FLOOR,24+progress*90,5+progress*12,0,0,Math.PI*2); ctx.stroke();
+          } else if(p.skillType==="dual") {
+            ctx.strokeStyle="#d892ff"; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x+20,y+31,20+progress*22,-1.7,1.7); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x+20,y+31,20+progress*22,1.45,4.7); ctx.stroke();
+          } else if(p.skillType==="axe") {
+            ctx.fillStyle="#ffd06f"; ctx.font="32px sans-serif"; ctx.fillText("✦",x+43+progress*28,y+30);
+          } else if(p.skillType==="bow") {
+            ctx.fillStyle="#8ee7ff"; ctx.font="23px sans-serif"; ctx.fillText("✧",x+48+progress*35,y+18);
+          }
+          ctx.restore();
+        }
+        const swing=p.swingTimer>0?(-1.25+(1-p.swingTimer/.28)*2.5):-0.25;
+        ctx.save(); ctx.translate(x+34,y+30); ctx.scale(p.face,1); ctx.rotate(swing);
+        if(state.weapon==="hammer") { ctx.fillStyle="#8a6591"; ctx.fillRect(5,-3,25,6); ctx.fillStyle="#dcc7dc"; ctx.fillRect(22,-12,16,24); }
+        else if(state.weapon==="axe") { ctx.fillStyle="#9f7243"; ctx.fillRect(5,-2,27,4); ctx.fillStyle="#bdcad7"; ctx.beginPath(); ctx.moveTo(23,-14); ctx.lineTo(39,-7); ctx.lineTo(33,0); ctx.lineTo(39,7); ctx.lineTo(23,14); ctx.closePath(); ctx.fill(); }
+        else if(state.weapon==="dual") { ctx.fillStyle="#fff"; ctx.fillRect(5,-9,24,3); ctx.fillRect(5,6,24,3); }
+        else if(state.weapon==="bow") { ctx.strokeStyle="#8f5993"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(14,0,15,-1.2,1.2); ctx.stroke(); }
+        else {
+          ctx.fillStyle="#e5b34f"; ctx.fillRect(-2,-5,7,12);
+          ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(4,-4); ctx.lineTo(27,-4); ctx.lineTo(34,0); ctx.lineTo(27,4); ctx.lineTo(4,4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle="#b9c3d4"; ctx.fillRect(7,-2,19,2);
+        }
+        ctx.restore();
+      }
+      function drawMob(mob) {
+        if(mob.dead) {
+          if(mob.deathTimer>0) {
+            mob.deathTimer-=1/60;
+            const x=mob.x-state.camera, y=mob.y+mob.h/2;
+            ctx.save(); ctx.globalAlpha=clamp(mob.deathTimer/.5,0,1); ctx.font="25px sans-serif"; ctx.textAlign="center"; ctx.fillText("✨",x+mob.w/2,y-20); ctx.restore();
+          }
+          return;
+        }
+        const direction=state.player?Math.sign(state.player.x-mob.x):1;
+        const lunge=mob.attackAnim>0?direction*12*(mob.attackAnim/.38):0;
+        const x=mob.x-state.camera+lunge,y=mob.y;
+        ctx.save();
+        if(mob.hitFlash>0) { ctx.shadowColor="#fff5a8"; ctx.shadowBlur=22; }
+        if(mob.kind==="minion") {
+          const bob=Math.sin(mob.phase*5)*3;
+          roundedRect(x,y+bob+10,mob.w,mob.h-10,18,levels[state.level].bossEmoji==="#"? "#98dba1":"#7ecb94");
+          ctx.font="31px sans-serif"; ctx.fillText(mob.emoji,x+5,y+bob+34);
+          ctx.fillStyle="#4a3e50"; ctx.fillRect(x+13,y+bob+23,4,4); ctx.fillRect(x+30,y+bob+23,4,4);
+        } else {
+          const float=Math.sin(mob.phase*2.7)*6;
+          ctx.font="76px sans-serif"; ctx.fillText(mob.emoji,x+4,y+73+float);
+          ctx.font="13px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#56344e"; ctx.fillText(levels[state.level].boss,x+mob.w/2,y-14+float); ctx.textAlign="left";
+        }
+        const barW=mob.kind==="boss"?100:54;
+        roundedRect(x+(mob.w-barW)/2,y-9,barW,6,4,"#fff");
+        roundedRect(x+(mob.w-barW)/2,y-9,barW*clamp(mob.hp/mob.maxHp,0,1),6,4,mob.kind==="boss"?"#d74f78":"#72bd78");
+        if(mob.damageFloatTimer>0) {
+          ctx.font="bold 14px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#a83261";
+          ctx.fillText(`-${mob.damageFloat}`,x+mob.w/2,y-18-(.55-mob.damageFloatTimer)*24); ctx.textAlign="left";
+        }
+        if(mob.attackAnim>0) {
+          ctx.font="20px sans-serif"; ctx.fillText("💥",x+(direction<0?-14:mob.w-10),y+18);
+        }
+        ctx.restore();
+      }
+      function drawSlashWave(wave) {
+        const x=wave.x-state.camera, y=wave.y;
+        const alpha=clamp(wave.life/.2,0,1);
+        ctx.save(); ctx.translate(x,y); ctx.scale(wave.face,1); ctx.globalAlpha=alpha;
+        if(wave.weapon==="bow") {
+          ctx.shadowColor="#8ee7ff"; ctx.shadowBlur=16; ctx.font="30px sans-serif"; ctx.fillText("➶",0,10);
+        } else {
+          ctx.shadowColor="#ff63a9"; ctx.shadowBlur=18; ctx.strokeStyle="#ff5da5"; ctx.lineWidth=9;
+          ctx.beginPath(); ctx.arc(-4,0,25,-1.15,1.15); ctx.stroke();
+          ctx.strokeStyle="#fff6fb"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(-4,0,25,-1.05,1.05); ctx.stroke();
+          ctx.fillStyle="#ffd06f"; ctx.font="14px sans-serif"; ctx.fillText("✦",18,-18);
+        }
+        ctx.restore();
+      }
+      function draw() {
+        const level=state.level||0;
+        ctx.save();
+        if(state.shakeTimer>0) ctx.translate((Math.random()-.5)*8,(Math.random()-.5)*5);
+        drawBackground(level);
+        if(state.player) {
+          for(const item of state.items) if(!item.taken) {
+            ctx.font="29px sans-serif"; ctx.fillText(item.emoji,item.x-state.camera,FLOOR-8+Math.sin(performance.now()/230+item.x)*4);
+          }
+          state.mobs.forEach(drawMob); state.projectiles.forEach(drawSlashWave); drawHero();
+          if(state.bossAwake&&state.screen==="playing") {
+            const boss=state.mobs.find(m=>m.kind==="boss");
+            if(boss&&!boss.dead) {
+              roundedRect(380,68,200,11,7,"#fff"); roundedRect(380,68,200*clamp(boss.hp/boss.maxHp,0,1),11,7,"#e76791");
+              ctx.font="12px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#6a3d5a"; ctx.fillText(`${levels[state.level].boss} · ${boss.hp}/${boss.maxHp} HP`,480,62); ctx.textAlign="left";
+            }
+          }
+        } else {
+          ctx.font="82px sans-serif"; ctx.fillText("🧑🏻‍🚀",426,350);
+          ctx.font="48px sans-serif"; ctx.fillText("🌸",180,380); ctx.fillText("🏰",735,365);
+        }
+        ctx.restore();
+      }
+      function frame(time) {
+        const dt=Math.min(.04,(time-state.lastFrame)/1000||0);
+        state.lastFrame=time;
+        if(state.screen==="quiz"&&!state.quizResolved) {
+          state.questionTime=Math.max(0,state.questionTime-dt);
+          const seconds=Math.ceil(state.questionTime);
+          if([15,10,5,4,3,2,1].includes(seconds)&&seconds!==state.lastQuizTick) {
+            state.lastQuizTick=seconds; playSound("countdown");
+          }
+          const fill=document.querySelector("#questionTimerFill");
+          if(fill) fill.style.width=`${state.questionTime/20*100}%`;
+          const tag=overlay.querySelector(".quiz-tags .tag:last-child");
+          if(tag) tag.textContent=`⏱ ${Math.ceil(state.questionTime)}s`;
+          questionTimerLabel.textContent=`⏳ ${Math.ceil(state.questionTime)}s`;
+          if(state.questionTime===0) answerQuiz(-1,true);
+        }
+        update(dt); draw();
+        requestAnimationFrame(frame);
+      }
+      function jump() {
+        if(state.screen==="playing"&&state.player.onGround) { state.player.vy=-360; state.player.onGround=false; }
+      }
+      document.addEventListener("keydown",event=>{
+        const key=event.key.toLowerCase();
+        if(["arrowleft","arrowright"," ","arrowup"].includes(key)) event.preventDefault();
+        if(key==="a"||key==="arrowleft") state.keys.left=true;
+        if(key==="d"||key==="arrowright") state.keys.right=true;
+        if((key===" "||key==="arrowup")&&!event.repeat) jump();
+        if(key==="j"&&!event.repeat) attack(false);
+        if(key==="k"&&!event.repeat) attack(true);
+        if(key==="p"&&!event.repeat) state.screen==="playing"?showPause():state.screen==="paused"?resume():null;
+        if(key==="escape"&&state.screen==="playing") showPause();
+      });
+      document.addEventListener("keyup",event=>{
+        const key=event.key.toLowerCase();
+        if(key==="a"||key==="arrowleft") state.keys.left=false;
+        if(key==="d"||key==="arrowright") state.keys.right=false;
+      });
+      function resume() { state.screen="playing"; closeOverlay(); }
+      document.querySelectorAll("[data-hold]").forEach(button=>{
+        const k=button.dataset.hold;
+        button.addEventListener("pointerdown",event=>{event.preventDefault();state.keys[k]=true;button.setPointerCapture(event.pointerId);});
+        ["pointerup","pointercancel","lostpointercapture"].forEach(name=>button.addEventListener(name,()=>state.keys[k]=false));
+      });
+      document.querySelectorAll(".touch[data-action]").forEach(button=>button.addEventListener("pointerdown",event=>{
+        event.preventDefault();
+        if(button.dataset.action==="jump") jump();
+        if(button.dataset.action==="attack") attack(false);
+        if(button.dataset.action==="special") attack(true);
+      }));
+      overlay.addEventListener("click",event=>{
+        const answer=event.target.closest("[data-answer]");
+        if(answer) { answerQuiz(Number(answer.dataset.answer)); return; }
+        const gender=event.target.closest("[data-gender]");
+        if(gender) {
+          state.gender=gender.dataset.gender;
+          if(!armorOptions[state.gender].some(option=>option[0]===state.armor)) state.armor="rose";
+          showCreation(); return;
+        }
+        const armor=event.target.closest("[data-armor]");
+        if(armor) { state.armor=armor.dataset.armor; showCreation(); return; }
+        const button=event.target.closest("[data-action]");
+        if(!button) return;
+        const act=button.dataset.action;
+        if(act==="intro") showIntro();
+        else if(act==="how") showHow();
+        else if(act==="start") showIntro();
+        else if(act==="confirmCharacter") {
+          const field=overlay.querySelector("#playerName");
+          const name=field?.value.trim()||"";
+          if(!/^[\p{L}\p{N} _.'!@#$%&()+,-]{1,16}$/u.test(name)) {
+            if(field) {field.setCustomValidity("Nhập tên 1–16 ký tự: chữ, số, dấu cách, dấu chấm, gạch ngang hoặc gạch dưới.");field.reportValidity();}
+            return;
+          }
+          state.username=name; localStorage.setItem("pinkKingdomUsername",name); startRun();
+        }
+        else if(act==="menu") menu();
+        else if(act==="resume") resume();
+        else if(act==="restart") startRun();
+        else if(act==="unlock") unlockGate();
+        else if(act==="retry") { state.quizResolved=false; state.screen="quiz"; showQuiz(); }
+        else if(act==="restartLevel") restartLevel();
+        else if(act==="next") loadLevel(state.level+1);
+        else if(act==="finishDemo") winDemo();
+        else if(act==="saveRun") saveRun();
+        else if(act==="notebook") showNotebook();
+        else if(act==="leaderboard") showLeaderboard();
+        else if(act==="settings") showSettings();
+        else if(act==="equipWeapon") {
+          if(state.screen!=="weapon"||state.weaponPickup?.taken) return;
+          state.weapon=state.weaponPickup.type; state.weaponPickup.taken=true; state.resolvedWeaponLevels.add(state.level);
+          state.screen="playing"; closeOverlay(); updateHud(); showToast(`${weapons[state.weapon].name} đã trang bị!`);
+        }
+        else if(act==="keepWeapon") {
+          if(state.screen!=="weapon"||state.weaponPickup?.taken) return;
+          state.weaponPickup.taken=true; state.resolvedWeaponLevels.add(state.level); state.screen="playing"; closeOverlay(); showToast("Giữ lại vũ khí hiện tại ⚔️");
+        }
+        else if(act==="toggleMute") {
+          state.settings.muted=!state.settings.muted;
+          localStorage.setItem("pinkKingdomSettings",JSON.stringify(state.settings));
+          if(!state.settings.muted) unlockAudio();
+          updateAudioButton();
+          button.textContent=state.settings.muted?"Bật tiếng":"🔇 Tắt tiếng";
+        }
+        else if(act==="closeNotebook" || act==="closeUtility") {
+          state.screen=state.modalReturnScreen || "menu";
+          overlay.innerHTML=state.modalReturnHTML;
+          if(state.screen==="playing") closeOverlay();
+          else overlay.classList.add("open");
+        }
+        else if(act==="back") menu();
+        else if(act==="backLevel") {
+          state.screen="levelComplete"; hud.classList.remove("active");
+          setOverlay(`<div class="panel"><div class="hero-art">${levels[state.level].dress} 🌸</div><div class="subline">Trùm đã bị đánh bại!</div><h2>Đã giải cứu ${levels[state.level].princess}!</h2><p>Màn ${state.level+1}: <b>${levels[state.level].name}</b><br>Thời gian hiện tại: <b>${formatTime(state.runTime)}</b> · Câu đúng: <b>${accuracy()}%</b></p><div class="panel-actions"><button class="button primary" data-action="${state.level===2?"finishDemo":"next"}">${state.level===2?"Hoàn tất bản chơi thử 🏰":"Tiếp tục hành trình →"}</button><button class="button" data-action="notebook">Xem sổ tay</button></div></div>`);
+        }
+      });
+      document.querySelector("#notebookButton").addEventListener("click",showNotebook);
+      document.querySelector("#leaderboardButton").addEventListener("click",showLeaderboard);
+      document.querySelector("#settingsButton").addEventListener("click",showSettings);
+      document.querySelector("#audioButton").addEventListener("click",()=>{
+        state.settings.muted=!state.settings.muted;
+        localStorage.setItem("pinkKingdomSettings",JSON.stringify(state.settings));
+        if(!state.settings.muted) {
+          unlockAudio();
+          playSound("correct");
+          showToast("Âm thanh đã bật 🔊");
+        } else {
+          showToast("Âm thanh đã tắt 🔇");
+        }
+        updateAudioButton();
+      });
+      updateAudioButton();
+      overlay.addEventListener("input",event=>{
+        const volume=event.target.closest("[data-volume]");
+        if(volume) { state.settings[volume.dataset.volume]=Number(volume.value); localStorage.setItem("pinkKingdomSettings",JSON.stringify(state.settings)); }
+      });
+      // Top shortcuts return safely to the main menu when opened outside a run.
+      menu();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
